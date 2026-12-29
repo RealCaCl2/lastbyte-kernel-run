@@ -27,6 +27,8 @@ Use a recent Node.js version. Run `node make.cjs` from this folder to rebuild th
 - `pixel.js`, `sprites.js`, `primitives.js`, `board.js` and `desktop.js` draw the game procedurally. `frame.html` hosts the canvas, touch controls and short Web Audio effects.
 - `test.cjs` checks toolbar parity, both route types, English text, pointer / keyboard / swipe replays, burst input, undo, resume and the help screen.
 
+Run `node check.cjs` to test the built HTML at three simulated viewport sizes. The optional `node teaser.cjs` script renders a silent gameplay clip with FFmpeg.
+
 ## AI disclosure
 
 The project lead asked for a desktop puzzle game in geek pixel art, harder puzzles and the same tools in every room. OpenAI Codex developed this prototype from that feedback, including code, programmatic visuals, puzzle generation, layout selection and tests. Record each participant's actual work and AI use before a competition submission.
