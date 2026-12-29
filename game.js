@@ -31,7 +31,7 @@ function events(){
  }s.events=[];
 }
 function tick(delta){
- const dt2=min(.065,delta);t+=dt2;noticeTime-=dt2;hintTime-=dt2;shake=max(0,shake-dt2);
+ const dt2=min(.16,delta);t+=dt2;noticeTime-=dt2;hintTime-=dt2;shake=max(0,shake-dt2);
  for(let f of fx){f.x+=f.vx*dt2;f.y+=f.vy*dt2;f.vy+=136*dt2;f.life-=dt2}fx=fx.filter(f=>f.life>0);
  if(scene!=='play')return;
  if(s.finished){finishTime-=dt2;if(finishTime<=0)scene='clear';return}
@@ -42,7 +42,7 @@ function tick(delta){
 function draw(){
  c.imageSmoothingEnabled=false;hot=[];pix(0,0,512,320,A);c.save();
  if(shake>0)c.translate(round(sin(t*214)*shake*9),round(cos(t*298)*shake*8));
- skyline(scene!=='start'&&s.night);
+ let active=scene==='start'?0:s.i;let night=active===2?!!s.night:active===9?!s.rewound:[3,6,7].includes(active);skyline(night,[0,1,0,0,2,3,1,2,0,0][active]);
  if(scene==='start'){title()}else{
   c.save();c.beginPath();c.rect(0,top,width,bottom-top);c.clip();props();mission();c.restore();dock();frame()
  }
@@ -55,7 +55,7 @@ function down(x,y,id=1){
   if(b.down){b.fn(e);events()}else heldBtn[id]=b;
   return
  }}
- if(scene==='start'){begin(store.last||0);return}
+ if(scene==='start'){begin(store.finished?0:store.last||0);return}
  if(scene!=='play'||s.reset||s.finished||y<top||y>=bottom||drag)return;
  if(armed){moveItem(s,'bar',x,y);armed=false;tone('pick');spark(s.bar[0],s.bar[1],G,6);return}
  if(s.bar&&abs(x-s.bar[0])<70&&abs(y-s.bar[1])<15){drag={who:id,id:'bar',tap:false};return}
@@ -64,7 +64,7 @@ function down(x,y,id=1){
   drag={who:id,id:'window',dx:x-s.win[0],dy:y-s.win[1]};s.target=null;tone('pick');return
  }
  if(has(s,'goal')&&abs(x-s.goal[0])<29&&y>s.goal[1]-61&&y<s.goal[1]+7){drag={who:id,id:'goal',dx:x-s.goal[0],dy:y-s.goal[1]};s.dragged=true;return}
- if(x<492&&y<61&&y>34){hintTime=hintTime>0?0:4;noticeTime=0;return}
+ if(x<305&&y<61&&y>34){hintTime=hintTime>0?0:4;noticeTime=0;return}
  s.target=x
 }
 function move(x,y,id=1){
@@ -102,5 +102,5 @@ function key(k,on=true,ctrl=false){
 function clickable(x,y){
  return hot.some(b=>contains(b,x,y))||scene==='start'||(s.win&&x>s.win[0]&&x<s.win[0]+s.win[2]&&abs(y-s.win[1]-8)<15)||(s.bar&&abs(x-s.bar[0])<71&&abs(y-s.bar[1])<15)||(has(s,'goal')&&abs(x-s.goal[0])<27&&abs(y-s.goal[1]+24)<28)
 }
-return {draw,tick,up,down,move,key,halt,clickable,begin,get info(){return {s,scene,hot,store,muted,drag,english}}}
+return {draw,tick,up,down,move,key,halt,clickable,begin,get info(){return {s,scene,hint:hintTime>0,hot,store,muted,drag,english}}}
 }

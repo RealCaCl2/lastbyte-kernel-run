@@ -31,7 +31,7 @@ function label(str,x,y,col=W,size=12,al='left',limitW=470,bold=700){
 function art(x,y,rows,palette,unit=1,flip=false){
  const l=rows[0].length;rows.forEach((row,i)=>{for(let j=0;j<row.length;j++){const cc=palette[row[j]];if(cc)pix(x+(flip?l-1-j:j)*unit,y+i*unit,unit,unit,cc)}})
 }
-function bake(night){
+function bake(night,variant=0){
  const prev=c,cv=io.make(512,273);c=cv.getContext('2d');c.imageSmoothingEnabled=false;const ran=rnd(37728);
  const grad=c.createLinearGradient(0,26,0,251);
  [ [0,'#0b0c36','#030929'],[.23,'#282064','#0b1745'],[.46,'#683d9b','#102754'],[.68,'#fa618b','#18607f'],[.84,'#ffac72','#3893a1'],[1,'#f4ba7a','#6286b3'] ].forEach(m=>grad.addColorStop(m[0],m[night?2:1]));pix(0,0,512,273,grad);
@@ -96,14 +96,26 @@ function bake(night){
   for(let i=0;i<4;i++){for(let j=0;j<8;j++)pix(x+3+j*10,h+20+i*12,6,8,ran()<.31?'#ffb459':'#322658')}
  }
  for(let i=0;i<213;i++){let x=ran()*512,y=258+ran()*15;pix(x,y,ran()*4+1,1,ran()<.2?'#6da6fc55':'#91afd522')}
+ if(variant){
+  // Three dusk palettes for different groups of desktop problems.
+  const raster=c.getImageData(0,0,512,273),d=raster.data;
+  for(let i=0;i<d.length;i+=4){
+   const a=d[i],b=d[i+1],k=d[i+2];
+   if(variant===1){d[i]=a*.68+b*.24;d[i+1]=b*.64+k*.31;d[i+2]=k*.78+a*.37}
+   else if(variant===2){d[i]=b*.56+a*.14;d[i+1]=a*.68+k*.36;d[i+2]=k*.86+b*.23}
+   else{d[i]=a*1.11+b*.1;d[i+1]=b*.64+a*.32;d[i+2]=a*.22+k*.71}
+  }
+  c.putImageData(raster,0,0);
+ }
  c=prev;return cv
 }
-function skyline(night){
- if(!cache[+night])cache[+night]=bake(night);c.drawImage(cache[+night],0,0);
+function skyline(night,variant){
+ const key=variant*2+Number(night);if(!cache[key])cache[key]=bake(night,variant);c.drawImage(cache[key],0,0);
+ if((s.i===6||s.i===9)&&night){for(let i=0;i<68;i++){const y=(i*41+(118+i%35)*t)%290,x=(631+i*163-y*.25)%518;seg(x,y,x-1,y+4,'#8abce76b')}}
+ if(variant===2){for(let j=0;j<16;j++){let y=round((t*(11+j%6)+61*j)%194+19);c.globalAlpha=.25;micro(j%3?'0':'1',j*34+2,y,M);pix(j*34+5,y-16,1,13,M)}c.globalAlpha=1}
  for(let j=0;j<14;j++){let x=14+(j*117)%487,y=35+(j*61)%85;c.globalAlpha=.52+sin(t*2.23+j*147)*.41;star(x,y,W,(j%4===0)?2:1)}
  c.globalAlpha=1;
  for(let j=0;j<4;j++){let a=(t*1.15+j*3.8)%31;if(a<1.3){let x=310+j*44-a*118,y=20+j*8+a*49;for(let i=0;i<15;i++){c.globalAlpha=1-i/15;pix(x+2*i,y-i*.83,2,1,M)}c.globalAlpha=1}}
  for(let i=0;i<6;i++){let x=round((562-(t*8+i*12)%612)),y=round(118+6*sin(i*4.7+t*.42)+i*2);const fl=sin(t*5+i)>0?1:-1;seg(x-3,y-fl,x,y,A);seg(x,y,x+3,y-fl,A)}
  for(let i=0;i<14;i++){let y=176+(i*31)%64;let x=12+(i*129)%486;if(sin(t*1.9+i*17)>.25)pix(x,y,3,1,G)}
 }
-

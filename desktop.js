@@ -34,7 +34,7 @@ function frame(){
  const over2=hit(447,2,28,21,'resize',()=>{if(shrink)special(s,'size');else if(about)note('这个窗口已经足够大了。','Already maximized.')});
  edge(447,3,28,19,shrink||over2?Q:'#252449','#655996');const z=shrink||over2?A:W;
  edge(456,7,11,11,nullOr(shrink||over2),z,0);pix(456,8,11,1,z);if(shrink&&s.tiny){pix(453,11,9,8,z);pix(454,13,7,5,Q)}
- button(478,3,29,19,'home','X',()=>{if(scene==='start')begin(store.last||0);else{scene='start';halt()}},P,true);
+ button(478,3,29,19,'home','X',()=>{if(scene!=='start'){scene='start';halt()}else{tone('scan');shake=.16}},P,true);
 }
 function nullOr(q){return q?Q:'#252449'}
 function title(){
@@ -142,4 +142,3 @@ function overlay(){
   button(x+148,y+164,207,32,'next',last?tr('查看关卡','ALL ROOMS'):tr('下一关   →','NEXT   >'),next,M)
  }
 }
-

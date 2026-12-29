@@ -114,4 +114,3 @@ function step(s,dir){
  }else s.stopped=false
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={maps,startLevel,special,paste,moveItem,jump,step,blocks,beamH};
-

@@ -39,7 +39,7 @@ function platform(b){
   }
  }
  for(let i of [x+1,x+w-9]){pix(i,y+7,8,8,'#263657');pix(i+2,y+9,4,4,A);pix(i+3,y+10,2,2,'#6e87af')}
- if(h<146)pix(x,y+h-2,w,2,'#5c4cab')
+ if(s.i===6&&id==='b1'){pix(x,y+h-2,w,2,'#5c4cab');pix(x+15,y+58,w-30,23,'#1a1b3c');micro('COMPACT MODE',x+w/2,y+66,Q,1,.5);for(let i=0;i<5;i++)pix(x+57+i*11,y+91,5,5,i<2?P:D)}
 }
 function chip(x,y){
  y+=round(sin(t*3.2)*2);
@@ -99,4 +99,3 @@ function props(){
   for(let i=-65;i<68;i+=8)pix(x+i,y,5,2,G);star(x,y,G,3);
  }
 }
-
