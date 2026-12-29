@@ -17,7 +17,7 @@ const maps=[
 ];
 const FPS=120,dt=1/FPS;
 function startLevel(i){
- const m=maps[i];return {i,m,x:45,y:m.blocks[0][1],vx:0,vy:0,look:1,on:'b0',coyote:.1,buffer:0,air:0,age:0,tm:0,night:0,paused:false,lift:0,bar:null,win:m.win?.slice(),copy:null,echo:null,open:false,tiny:false,goal:[464,m.blocks.at(-1)[1]],target:null,star:false,reset:0,falls:0,finished:false,rewound:false,events:[],dragged:false}
+ const m=maps[i];return {i,m,x:45,y:m.blocks[0][1],vx:0,vy:0,look:1,on:'b0',coyote:.1,buffer:0,air:0,age:0,tm:0,night:0,paused:false,lift:0,bar:null,win:m.win?.slice(),copy:null,echo:null,open:false,tiny:false,goal:[464,m.blocks.find(b=>b[0]<=464&&b[0]+b[2]>=464)[1]],target:null,star:false,reset:0,falls:0,finished:false,rewound:false,events:[],dragged:false}
 }
 const has=(s,k)=>s.m.tools.split(' ').includes(k);
 const sizeOf=s=>s.tiny?{w:4,h:10}:{w:7,h:19};
@@ -114,3 +114,4 @@ function step(s,dir){
  }else s.stopped=false
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={maps,startLevel,special,paste,moveItem,jump,step,blocks,beamH};
+
