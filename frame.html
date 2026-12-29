@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" href="data:,"><title>末班提交 | LASTBYTE.EXE</title>
+<link rel="icon" href="data:,"><title>LASTBYTE.EXE | Kernel Run</title>
 <meta name="theme-color" content="#0a0920">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;touch-action:none;color:#fff3da;background:#060818}body{background:radial-gradient(ellipse at 50% 60%,#28204e 0%,#0a0b21 67%,#060710);font-family:Consolas,monospace}#main{width:100%;height:100%;height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#game{outline:1px solid #656493ad;box-shadow:0 24px 90px #020412b8,0 0 65px #6951ff22;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;-webkit-user-select:none;user-select:none;cursor:default;display:block}#landscape{display:none;color:#a9a8dc;font:12px system-ui;padding:22px 2px 2px;letter-spacing:1.2px;text-align:center}#controls{position:absolute;left:-200vw;top:0}#touch,#mobileTask{display:none}#mobileTask{color:#edf3ff;line-height:1.5;width:89%;font:600 15px/1.55 system-ui;margin-top:20px;min-height:48px;border-left:3px solid #58ffd0;padding:2px 0 2px 13px}
-@media(max-aspect-ratio:1/1) and (max-width:850px){#landscape{display:block}#touch{display:flex;gap:10px;margin-top:22px;width:90%;justify-content:center}#touch button{flex:1;height:60px;background:#292651;border:2px solid #595281;box-shadow:0 4px #080819;color:#e6d6ff;font-size:20px;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none}#touch button:active{background:#69efbb;color:#101324}}
+@media(max-aspect-ratio:1/1) and (max-width:850px){#landscape{display:block}#touch{display:flex;gap:5px;margin-top:22px;width:90%;justify-content:center}#touch button{flex:1;height:54px;padding:0;min-width:0;background:#292651;border:2px solid #595281;box-shadow:0 4px #080819;color:#e6d6ff;font-size:18px;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none}#touch button:active{background:#69efbb;color:#101324}}
 @media(max-aspect-ratio:1/1) and (max-width:850px) and (min-height:570px){#mobileTask{display:block}} @media(max-width:530px) and (max-aspect-ratio:1/1){canvas#game{image-rendering:auto}} </style>
 </head>
 <body>
 <main id="main">
-<canvas id="game" width="512" height="320" tabindex="0" aria-label="末班提交 · Last Byte. Use arrows or A and D to walk. Drag window controls to solve each room."></canvas>
-<div id="mobileTask"></div><div id="touch"><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="w">↑</button><button data-k="h">?</button></div>
-<div id="landscape">横过手机，桌面会更大。也可以直接用上方按键。</div><div id="controls"></div>
-<noscript>请启用 JavaScript · This game needs JavaScript.</noscript>
+<canvas id="game" width="512" height="320" tabindex="0" aria-label="Last Byte, Kernel Run. Slide with the arrow keys, switch files with Tab and undo with Z."></canvas>
+<div id="mobileTask"></div><div id="touch"><button aria-label="Slide left" data-k="a">◀</button><button aria-label="Slide up" data-k="w">▲</button><button aria-label="Slide down" data-k="s">▼</button><button aria-label="Slide right" data-k="d">▶</button><button aria-label="Switch files" data-k="tab">Tab</button><button aria-label="Undo" data-k="z">↶</button></div>
+<div id="landscape">Rotate your phone for a larger board.</div><div id="controls"></div>
+<noscript>Enable JavaScript to play Kernel Run.</noscript>
 </main>
 <script>(()=>{
 'use strict';
@@ -29,13 +29,14 @@ function beep(type,v){
  if(!f)return;
  try{let osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;osc.type=['lost','scan','open'].includes(type)?'sawtooth':'square';osc.frequency.setValueAtTime(f[0],now);osc.frequency.exponentialRampToValueAtTime(f[1],now+f[2]);gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.035*v,now+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+f[2]);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+f[2]+.01)}catch{}
 }
-const ui=LastByte({canvas:el,make(w,h){let cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv},lines:true,read(){try{return JSON.parse(localStorage.getItem('lb-campus-1'))}catch{return {}}},write(v){try{localStorage.setItem('lb-campus-1',JSON.stringify(v))}catch{}},beep});
+const ui=LastByte({canvas:el,make(w,h){let cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv},lines:true,read(){try{return JSON.parse(localStorage.getItem('lastbyte-kernel-en-2'))}catch{return {}}},write(v){try{localStorage.setItem('lastbyte-kernel-en-2',JSON.stringify(v))}catch{}},beep});
 function fit(){const w=host.clientWidth,h=host.clientHeight,style=getComputedStyle(host),tw=w-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),th=h-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom),pad=getComputedStyle(tip).display==='none'?0:(h>=570?218:136);const scale=Math.min((tw-4)/512,(th-pad-5)/320,3.3);el.style.width=Math.floor(scale*512)+'px';el.style.height=Math.floor(scale*320)+'px';ui.draw()}
 function at(e){const b=el.getBoundingClientRect();return[(e.clientX-b.left)*512/b.width,(e.clientY-b.top)*320/b.height,e.pointerId]}
+const names={start:'Start or resume',guide:'How to play',help:'Help',rules:'Rules',rooms:'Choose a room',audio:'Toggle sound',preview:'Preview moves',home:'Main menu',move0:'Slide up',move1:'Slide right',move2:'Slide down',move3:'Slide left',tab:'Switch files',undo:'Undo',reset:'Restart room',hint:'Next move',back:'Back',page:'Change help page',chipHint:'Gold chip hint',next:'Continue',again:'Try again'};
 const extraTask=document.getElementById('mobileTask');function updateButtons(){
- const detail=ui.info;let task=detail.english?detail.s.m.eng:detail.s.m.mission;if(detail.scene==='start')task=detail.english?'You are an assignment. Reach the upload gate. Try moving parts of the desktop.':'你是一份走丢的作业。想办法进入上传门，桌面上的按钮也能拿来用。';else if(detail.scene==='clear')task=detail.english?detail.s.m.lessonEn:detail.s.m.lesson;else if(detail.hint||detail.scene==='help')task=detail.english?detail.s.m.hintEn:detail.s.m.hint;if(extraTask.textContent!==task)extraTask.textContent=task;
- const d=ui.info,fp=[d.scene,d.s.i,d.english,d.s.paused,d.s.rewound].join('|');if(prev===fp)return;prev=fp;panel.replaceChildren();document.documentElement.lang=d.english?'en':'zh-CN';tip.textContent=d.english?'Rotate your phone for a bigger desktop.':'横屏看得更清楚。点 ? 查看本关提示。';
- for(let b of d.hot){if(b.down)continue;const btn=document.createElement('button');btn.textContent=b.key;btn.onclick=()=>{unlock();ui.down(b.x+b.w/2,b.y+b.h/2);ui.up(b.x+b.w/2,b.y+b.h/2);ui.draw()};panel.append(btn)}
+ const task=ui.info.mobile;if(extraTask.textContent!==task)extraTask.textContent=task;
+ const d=ui.info,fp=[d.scene,d.s.i,d.scan,d.s.n].join('|');if(prev===fp)return;prev=fp;panel.replaceChildren();
+ for(let b of d.hot){if(b.down)continue;const btn=document.createElement('button');btn.textContent=names[b.key]||(b.key.startsWith('room')?'Room '+(Number(b.key.slice(4))+1):b.key);btn.onclick=()=>{unlock();ui.down(b.x+b.w/2,b.y+b.h/2);ui.up(b.x+b.w/2,b.y+b.h/2);ui.draw()};panel.append(btn)}
 }
 function loop(ts){ui.tick(Math.max(0,(ts-recent)/1000));recent=ts;ui.draw();updateButtons();requestAnimationFrame(loop)}
 el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();unlock();el.setPointerCapture(e.pointerId);ui.down(...at(e));ui.draw()});
@@ -46,8 +47,15 @@ for(const b of document.querySelectorAll('#touch button')){
  b.addEventListener('pointerdown',e=>{e.preventDefault();unlock();b.setPointerCapture(e.pointerId);ui.key(b.dataset.k,true)});
  for(const k of ['pointercancel','pointerup'])b.addEventListener(k,()=>ui.key(b.dataset.k,false))
 }
-function handle(e,down){if(e.altKey||e.repeat)return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(!(ui.info.scene==='play'&&has(ui.info.s,'copy')&&['c','v'].includes(k)))return}
- if(['c','v','a','d','w','arrowup','arrowleft','arrowright','r','m','h','n','?',' ','enter','escape','p','f','t'].includes(k)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(down)unlock();ui.key(k,down,!!(e.ctrlKey||e.metaKey));ui.draw()}}
+function handle(e,down){
+ const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+ if(e.altKey||ctrl&&!['z','y'].includes(k)||e.target.tagName==='BUTTON')return;
+ if(k==='tab'&&ui.info.scene!=='play')return;
+ if(['a','d','w','s','arrowup','arrowleft','arrowright','arrowdown','r','m','h','q','y','z','?',' ','enter','escape','tab','-','_'].includes(k)||/^[0-9]$/.test(k)){
+   e.preventDefault();if(e.repeat)return;
+   if(down)unlock();ui.key(k,down,ctrl,e.shiftKey);ui.draw()
+ }
+}
 window.addEventListener('keydown',e=>handle(e,true));window.addEventListener('keyup',e=>handle(e,false));fit();requestAnimationFrame(loop);
 })();</script>
 </body>

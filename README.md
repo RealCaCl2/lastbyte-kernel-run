@@ -1,29 +1,48 @@
-# LASTBYTE.EXE · 末班提交
+# LASTBYTE.EXE · Kernel Run
 
-It is 23:59. A homework file is stranded on a campus desktop. Get it into the glowing upload gate before the clock rolls over. The clock is part of a puzzle, so take as much time as you need.
+**[Play Kernel Run in your browser](https://realcacl2.github.io/lastbyte-kernel-run/)** · Cosmo Hacks 2026 · College+ division
 
-## Play
+At 11:59 PM the arrow keys stick. Your assignment slides straight past the upload gate. Can you make your backup file get in the way?
 
-Open `index.html` in a modern browser. The whole game runs offline. Use the language switch on the title bar for English or Chinese. Landscape works best on phones.
+## A five-minute challenge for a study group
 
-- Walk with A and D, the left and right arrows, or tap your destination. Jump with W, Up or Space from room 02 onward.
-- Explore the simulated desktop with a mouse or touch. Some controls can be grabbed, some change the scenery, and some affect your file. Try Ctrl+C and Ctrl+V when the copy buttons appear.
-- H shows a clue. R resets the current room. M toggles sound. Esc returns to the menu. The room directory lets you play in any order.
-- Each room has an optional gold chip. Carry it through the gate to keep it. A fall returns the file to the start and resets that chip, while most changes to the room persist.
+Open **01 · Sticky Keys**. Have one student predict the landing square and a second student try to reach the gate in seven moves. Now require the gold chip. Why does the best route grow to thirteen moves? Press Q to check a prediction, Z to backtrack or H to see one step from the current board. Swap roles and try **03 · Bit Flip**, where the minimize button doubles as a brake.
 
-The game demonstrates desktop interactions through physical puzzles. The window, clipboard, sound slider, clock and upload gate all exist inside the game. No files are uploaded and no real system settings are changed. Completed rooms, chips, language, audio preference and last room are saved in local browser storage when available.
+The two goals give students a concrete way to discuss shortest paths, constraints and how a change in the goal changes a solution. Ten boards are available from the start. There is no countdown or move limit.
 
-## Build and verify
+## Play offline
 
-Run `node make.cjs` with a modern Node.js version to rebuild `index.html`. No packages are needed to build or play.
+Open `index.html` in a modern browser. This standalone release is entirely in English. The gallery shows each room's shortest route length.
 
-For the optional rendering and replay tests, run `npm install` and then `npm test`. The tests use a local canvas with simulated pointer and keyboard events to clear all ten rooms, collect every chip and verify progress in both languages. Run `npm run preview` for sample PNG screenshots.
+Either file can collect the green diamonds. The white file must then reach the upload gate. A gold chip is optional and changes the best route. Sliding a file, switching files or moving the single brake each costs one move.
 
-- `levels.js` contains the ten puzzles, tool effects and fixed-step collision logic.
-- `pixel.js` draws the skyline and bitmap letters. `objects.js` draws the sprites and platforms.
-- `desktop.js` draws the interface. `game.js` manages input, state, effects and menus.
-- `frame.html` supplies browser controls, local saves and short Web Audio effects.
+- Arrow keys, WASD, swipes and on-screen buttons slide until blocked. The other file is a physical obstacle.
+- Tab or Space switches focus. Tap the other file to switch on a touchscreen.
+- Drag the title-bar minus into a numbered socket, tap the socket, or press 1, 2 or 3. Repeat to stow the brake. The number 0 stows it too.
+- Q or the title-bar square shows landing spots. Round A and B switches flip matching gates. Stay on the P pad to hold its gate open. A portal preserves direction, an arrow turns the file.
+- Z undoes an action. Y redoes it. R restarts the current room. Esc backs out. M toggles game sound.
+- H offers just the next move. Shift + H plans for the gold chip. Both are optional. The rulebook also has a separate chip hint button.
 
-## Development disclosure
+The game simulates a desktop. It never accesses your files, uploads data or changes real keyboard settings. It stores the active route and best scores in local browser storage when available. The English edition has its own save slot.
 
-This prototype was developed with OpenAI Codex. The project lead requested a puzzle world with changing rules, interactive system buttons and a geek pixel-art style. Codex produced the game concept and levels from those directions, wrote the implementation and programmatic artwork, and assisted with testing and packaging. The prototype makes no claim of additional team contributions. Document each participant's actual work and the use of AI before entering a competition.
+## Build and test
+
+Use a recent Node.js version. Run `node make.cjs` from this folder to rebuild the standalone HTML. Only the optional tests and preview generator need a package. Install it using `npm install`, then run `npm test` or `npm run preview`.
+
+- `kernel.js` defines transitions. A breadth-first search over both positions, the active file, relay states, brake position and pickups finds minimum move counts and contextual hints.
+- `rooms.js` holds ten curated maps and verified benchmarks. They were selected from generated candidates using solvability, route lengths and tool-dependency checks.
+- `play.js` runs the animation queue, undo, saves and effects. `input.js` handles pointer and keyboard controls.
+- `pixel.js`, `sprites.js`, `primitives.js`, `board.js` and `desktop.js` draw the game procedurally. `frame.html` hosts the canvas, touch controls and short Web Audio effects.
+- `test.cjs` checks toolbar parity, both route types, English text, pointer / keyboard / swipe replays, burst input, undo, resume and the help screen.
+
+Run `node check.cjs` to test the built HTML at three simulated viewport sizes. The optional `node teaser.cjs` script renders a silent gameplay clip with FFmpeg.
+
+## Development and credits
+
+Cosmo Hacks 2026 · College+ · @RealCaCl2, @kon984389 and @kyrieirving66888 on Devpost.
+
+This project began during the event. The history includes the initial campus desktop prototype, the change to sliding puzzles with a shared toolbar, and the English edition. No earlier hackathon entry was reused.
+
+**AI use.** The project lead chose the desktop puzzle concept and pixel aesthetic, challenged the difficulty of the early levels and asked for consistent tools across rooms and an English edition. OpenAI Codex implemented the game, drew the pixel graphics in code, generated and screened puzzle layouts, wrote tests, localized the game and helped prepare the submission and demo. The hints use local breadth-first search. No AI service runs during play.
+
+The game uses browser APIs. The development scripts use [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) for offscreen rendering and [FFmpeg](https://ffmpeg.org/) for video encoding. The pixel graphics and game sound effects are generated in code.

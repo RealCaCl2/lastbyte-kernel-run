@@ -1,144 +1,208 @@
-function hit(x,y,w,h,key,fn,down=false){
- const b={x,y,w,h,key,fn,down};hot.push(b);return hover&&contains(b,hover.x,hover.y)
-}
-function contains(b,x,y){return x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h}
-function button(x,y,w,h,key,tit,fn,accent=null,small=false,down=false){
- const over=hit(x,y,w,h,key,fn,down);
- let color=accent?(over?W:accent):over?'#4c417c':'#2a2952',fg=accent?A:W;
- pix(x+2,y+2,w,h,A);edge(x,y,w,h,color,accent?A:'#655997');pix(x+2,y+1,w-4,1,accent?'#ffffff96':'#aba4f282');pix(x+2,y+h-3,w-4,2,'#070f394d');
- if(small)micro(tit,x+w/2,y+floor(h/2)-3,fg,1,.5);
- else label(tit,x+w/2,y+h/2,fg,12,'center',w-6);
-}
-function soundIcon(x,y){
- pix(x,y-2,3,5,M);for(let j=0;j<4;j++)pix(x+3+j,y-1-j,1,3+j*2,M);
- if(muted){micro('X',x+9,y-3,P)}else{pix(x+9,y-2,1,5,M);for(let j of [-1,1])pix(x+11,y+4*j,2,1,M);pix(x+13,y-3,1,7,M)}
-}
+// One permanent toolbar. No room selects a special control or highlights a solution.
+function toggleScan(){scan=!scan;save();tone('pick');note(scan?'Showing landing spots.':'Landing spots hidden.',1.3)}
 function frame(){
- pix(0,0,512,top,A);pix(0,top-1,512,1,'#7167ad');pix(0,0,512,1,'#36345f');
- art(10,6,['mmmmmmmmmm..','mttttmtktkm.','mttttmtktkm.','mttttmttttm.','mmmmmmmmmmm.','mmmmmmmmmmm.','mwwwwwwwwwm.','mwtttttttwm.','mwwwwwwwwwm.','mwtttttttwm.','mwwwwwwwwwm.','mmmmmmmmmmm.'],{m:M,t:A,k:Q,w:W});
- micro('C:/LASTBYTE.EXE',28,9,W);
- if(scene==='play'||scene==='clear'||scene==='help'){
-  pix(128,6,1,14,C);micro(num(s.i+1)+'/10',139,9,M);label(tr(s.m.title,s.m.en),182,12,W,12,'left',120)
- }else micro('CAMPUS OS',145,9,L);
- const about=scene==='play';if(about)button(313,3,25,19,'help','?',()=>{scene='help';halt()},null,true);
- button(344,3,29,19,'lang',english?'中':'EN',()=>{english=!english;save();noticeTime=0},null,!english);
- hit(379,1,31,22,'audio',()=>{muted=!muted;save();if(!muted)tone('pick')});soundIcon(386,12);
- const barOn=about&&has(s,'bar'),shrink=about&&has(s,'size');
- const over=hit(415,2,31,21,'minus',e=>{
-   if(barOn){armed=true;drag={id:'bar',tap:true,who:e.id,x:e.x,y:e.y};note('往断口拖，或点一下缺口。','Drop it in the gap.',1.5)}
-   else if(about){screenReturn=scene;scene='rooms';halt()}else if(scene==='start'){screenReturn='start';scene='rooms'}
- },true);
- edge(416,3,29,19,(barOn||over)?(armed?W:G):'#252449',barOn?Y:'#5d578e');
- if(!(barOn&&s.bar))pix(423,14,15,3,barOn||over?A:W);else{for(let i=0;i<4;i++)pix(423+i*4,14,2,2,A)}
- if(barOn&&!s.bar){pix(418+floor(t*14)%24,4,3,1,W)}
- const over2=hit(447,2,28,21,'resize',()=>{if(shrink)special(s,'size');else if(about)note('这个窗口已经足够大了。','Already maximized.')});
- edge(447,3,28,19,shrink||over2?Q:'#252449','#655996');const z=shrink||over2?A:W;
- edge(456,7,11,11,nullOr(shrink||over2),z,0);pix(456,8,11,1,z);if(shrink&&s.tiny){pix(453,11,9,8,z);pix(454,13,7,5,Q)}
- button(478,3,29,19,'home','X',()=>{if(scene!=='start'){scene='start';halt()}else{tone('scan');shake=.16}},P,true);
+  pix(0,0,512,26,A);pix(0,25,512,1,'#7167ad');pix(0,0,512,1,'#36345f');
+  art(9,6,['mmmmmmmmmm..','mttttmtktkm.','mttttmtktkm.','mttttmttttm.','mmmmmmmmmmm.','mmmmmmmmmmm.','mwwwwwwwwwm.','mwtttttttwm.','mwwwwwwwwwm.','mwtttttttwm.','mwtttttttwm.','mmmmmmmmmmm.'],{m:M,t:A,k:Q,w:W});
+  micro('C:/LASTBYTE.EXE',27,9,W);
+  pix(125,6,1,14,C);
+  if(scene==='start'){micro('ROOT / CAMPUS OS',136,9,M)}
+  else{micro(num(s.i+1)+'/10',135,9,M);label(s.m.name,179,12,W,12,'left',122)}
+  button(307,3,66,19,'help','?  HELP',()=>viewScene('help'),null,true);
+  hit(376,1,32,22,'audio',()=>{muted=!muted;save();tone('pick')});soundIcon(385,12);
+  let bar=scene==='play',over=hit(411,2,32,21,'bar',e=>{
+    if(!bar){viewScene('rooms');return}
+    if(!won(s.n))drag={type:'bar',id:e.id,sx:e.x,sy:e.y,x:e.x,y:e.y,moved:false,from:0}
+  },true);
+  edge(412,3,30,19,armed?G:over?'#51425f':'#2a2649',bar?Y:'#655996');
+  pix(419,13,16,3,armed?A:bar?G:W);
+  over=hit(445,2,30,21,'preview',()=>scene==='play'?toggleScan():viewScene('help'));
+  edge(446,3,28,19,scan&&bar?Q:over?'#515583':'#29284e','#655996');
+  const col=scan&&bar?A:W;
+  corners(460,12,6,col,5);pix(459,11,3,3,col);
+  button(478,3,29,19,'home','X',()=>scene==='start'?viewScene('help'):viewScene('start'),P,true);
 }
-function nullOr(q){return q?Q:'#252449'}
 function title(){
- // Live desktop, no cover art or external images.
- platform({x:0,y:226,w:199,h:47,solid:true});platform({x:309,y:226,w:203,h:47,solid:true});
- paper(101,226,1,false,false,false,false,2+sin(t*2)*.02);portal(436,226);chip(245,217);
- c.save();c.globalAlpha=.65;pix(0,26,311,125,'#130d351c');c.restore();
- pix(24,44,143,15,A);micro('> STUDENT_01   23:59',31,48,M);
- const x=23,y=67;
- micro('LASTBYTE',x+3,y+7,A,6,0,1);micro('LASTBYTE',x+1,y+4,P,6,0,1);
- micro('LASTBYTE',x,y,W,6,0,1);micro('BYTE',x+144,y,M,6,0,1);
- pix(x+1,y+48,282,1,A);pix(x+1,y+50,282,1,M);
- edge(23,125,111,27,A,W);label(tr('末 班 提 交','LAST SUBMIT'),78,138,G,15,'center',103,900);
- micro('1.0',145,133,W);for(let i=0;i<17;i++)pix(172+i*4,131,2,i%3===0?14:10,A);
- if(sin(t*3)>0)pix(245,131,6,13,M);
- pix(24,159,english?285:275,19,A);
- label(tr('午夜前，送一份走丢的作业穿过电脑桌面。','Guide a lost assignment through a broken desktop.'),32,168,W,12,'left',271);
- const ty=round(sin(t*2)*3);
- pix(324,43+ty,107,16,A);micro('MISSING: 1 FILE',333,47+ty,G);
- for(let k=0;k<10;k++)pix(208+10*k,225,4,1,G);
- pix(0,273,512,47,A);pix(0,273,512,1,D);
- button(14,282,153,29,'start',store.last&&store.finished!==true?tr('▶  继续游戏','▶  RESUME'):tr('▶  开始游戏','▶  START'),()=>begin(store.finished?0:store.last||0),M);
- button(177,282,106,29,'rooms',tr('关卡目录','ROOMS'),()=>{screenReturn='start';scene='rooms'});
- micro('CHIPS '+num((store.chips||[]).filter(Boolean).length)+'/10',308,294,G);micro('ENTER >',451,294,M);
- frame()
+  for(let [x,w] of [[0,198],[311,201]]){
+    pix(x,226,w,47,'#0b0d26');pix(x,226,w,2,'#bdffdb');pix(x,228,w,3,'#40c8b2');pix(x,231,w,2,'#206580');
+    for(let j=x;j<x+w-15;j+=24){pix(j+3,236,18,5,'#2d3153');pix(j+5,237,8,1,'#695a98');pix(j+4,243,1,27,D);pix(j+6,243,18,2,B);seg(j+13,243,j+13,254,D);seg(j+13,254,j+17,258,D);pix(j+16,258,3,3,j%3?C:L)}
+  }
+  paper(99,225,1,true,false,false,false,2);
+  paper(348,225,-1,false,false,false,true,1.5);portal(453,226);jewel(254,214+round(sin(t*3)*2));
+  for(let k=0;k<10;k++)pix(206+k*10,225,4,1,G);
+  pix(24,44,151,15,A);micro('> STUDENT_01   23:59',31,48,M);
+  let x=23,y=67;
+  micro('LASTBYTE',x+3,y+7,A,6,0,1);micro('LASTBYTE',x+1,y+4,P,6,0,1);
+  micro('LASTBYTE',x,y,W,6,0,1);micro('BYTE',x+144,y,M,6,0,1);
+  pix(x+1,y+48,282,1,A);pix(x+1,y+50,282,1,M);
+  edge(23,125,143,27,A,M,2);micro('KERNEL RUN',95,132,G,2,.5);
+  edge(173,125,76,27,A,P,2);micro('10 ROOMS',211,135,'#ffa3c0',1,.5);
+  micro('V2.0',260,135,W);if(sin(t*3)>0)pix(288,133,6,12,M);
+  pix(24,159,263,19,A);
+  label('Two files. One upload. Make every slide count.',32,168,W,12,'left',248);
+  const ty=round(sin(t*2)*3);
+  pix(339,43+ty,126,16,A);micro('STICKY KEYS / ON',351,47+ty,G);
+  pix(0,273,512,47,A);pix(0,273,512,1,D);
+  button(13,282,146,29,'start',validIndex(store.progress?.room)&&store.progress?.sequence?.length?'▶  RESUME':'▶  START',launch,M);
+  button(168,282,100,29,'rooms','ROOMS',()=>viewScene('rooms'));
+  button(277,282,87,29,'guide','RULES',()=>viewScene('help'));
+  micro('ROOMS '+num(cleared())+'/10',381,287,M);micro('CHIPS '+num(gilded())+'/10',381,300,G);
+  chip(479,296);frame();
+}
+const tools=[
+  ["WHITE FILE","Collect diamonds.","Upload this file."],
+  ["BLUE COPY","Grab diamonds or","block the white file."],
+  ["MOVEMENT","Slide until you hit","a wall or a file."],
+  ["DIAMOND","Either file can","collect diamonds."],
+  ["GOLD CHIP","An optional","extra challenge."],
+  ["UPLOAD GATE","Only the white","file can upload."],
+  ["BRAKE SLOT","Drop the minus","sign into a slot."],
+  ["SWITCH","Cross to toggle","matching gates."],
+  ["GATE","Bars block you.","No bars? Go!"],
+  ["PRESSURE PAD","Keep one file here","to open gate P."],
+  ["PORTAL","Warp ahead in the","same direction."],
+  ["CONVEYOR","Follow the arrow","as you slide."],
+  ["BRAKE","Stops a file.","Tap to remove."],
+  ["SWITCH FILES","Press Tab to play","as the other file."],
+  ["PREVIEW","See where each","slide would end."],
+  ["WALL","Files stop in the","cell before a wall."]
+];
+function description(n){
+  if(armed||drag?.type==='bar')return tools[6];
+  let i=focusTime>0?inspect:hover?atCell(hover.x,hover.y):-1;
+  if(i>=0){
+    if(K.pos(n)===i)return tools[0];if(K.twin(n)===i)return tools[1];
+    const k=s.m.board[i];
+    if(k==='-'&&s.m.stop[K.anchor(n)]===i)return tools[12];
+    if(k==='+'&&(K.flags(n)&s.m.bits[i])||k==='*'&&shining(n))return tools[2];
+    const desc={'+':3,'*':4,G:5,'-':6,a:7,b:7,A:8,B:8,p:9,P:9,O:10,'>':11,'<':11,'#':15};
+    if(desc[k])return tools[desc[k]];
+  }
+  if(hover&&hover.y<26&&hover.x>=411&&hover.x<476)return tools[hover.x<445?6:14];
+  if(hover&&hover.y>274&&hover.x>=170&&hover.x<240)return tools[13];
+  return tools[2];
+}
+function status(){
+  const m=s.m,n=flight?flight.vis:s.n,blue=!!(K.flags(n)&K.BLUE),color=blue?Q:W;
+  const numGot=K.count(m.all&K.flags(n)),total=K.count(m.all);
+  let message='Collect all green diamonds. Upload the white file.';
+  if(K.secured(m,n))message='Gate open! Slide the white file through it.';
+  if(armed)message='Pick a yellow slot or tap the minus sign to cancel.';
+  if(noticeTime>0)message=notice;
+  edge(7,30,368,24,'#0a0a25f5','#424473',2);
+  micro('>',14,39,noticeTime>0?G:M);
+  label(message,26,42,noticeTime>0?G:W,12,'left',341);
+  edge(382,30,122,24,'#0c0a27fb','#434573',2);
+  jewel(396,42,true,6);micro(numGot+'/'+total,409,39,M);chip(452,42);micro(shining(n)?'1/1':'0/1',466,39,shining(n)?G:'#b6b1d8');
+  edge(382,58,122,49,'#090e28de',blue?Q:'#9691c8',3);
+  paper(405,94,1,false,false,false,blue,1);
+  micro(pending.length?'QUEUE +'+pending.length:'ACTIVE',430,68,blue?Q:M);label(blue?'Blue copy':'White file',430,89,color,13,'left',69,800);
+  edge(382,113,122,63,'#0b0b28e8','#70629c',3);
+  label('Moves',392,132,W,12,'left',53);
+  micro(s.undo.length<=99?num(s.undo.length):s.undo.length,492,124,M,s.undo.length<100?2:1,1);
+  pix(390,146,106,1,'#363962');
+  label('Par',389,160,L,11);micro(num(m.par),417,157,W);
+  label('Best',444,160,L,11);micro(record(s.i).moves?num(record(s.i).moves):'--',494,157,W,1,1);
+  edge(382,182,122,85,'#0c0c28ed','#60558d',3);
+  const desc=description(n);
+  pix(386,186,114,19,'#2d2958');micro('>',392,192,M);
+  label(desc[0],404,195,M,12,'left',93,800);
+  label(desc[1],392,220,W,12,'left',104,650);label(desc[2],392,238,W,12,'left',104,650);
+  micro('?',393,253,G);label('How to play',405,256,'#bcbde4',10,'left',88);
+  hit(383,245,120,22,'rules',()=>viewScene('help'));
 }
 function dock(){
- pix(0,273,512,47,A);pix(0,273,512,1,'#7269a4');pix(0,275,512,1,'#24234a');
- function arrow(x,k,q){
-  const down=Object.values(holds).includes(q)||pressed[q<0?'a':'d'];button(x,280,43,33,k,'',e=>{holds[e.id]=q;s.target=null},down?M:null,false,true);
-  let mid=x+21;for(let u=0;u<7;u++)pix(mid+(u-4)*q,290+u,2,14-u*2,down?A:W);pix(mid-8*q-(q<0?10:0),295,10,4,down?A:W)
- }
- arrow(9,'left',-1);arrow(56,'right',1);
- if(s.i===0){edge(104,280,53,33,'#171633','#424267');micro('NO JMP',130,294,F,1,.5);hit(104,280,54,33,'nojump',()=>note('这一关没有跳跃键。','Jump is missing.'))}
- else button(104,280,53,33,'jump',tr('跳','JUMP'),()=>jump(s),null,english,true);
- pix(168,281,1,30,D);
- let xx=178;
- if(has(s,'copy')){
-  button(xx,282,44,28,'copy',tr('复制','COPY'),()=>special(s,'copy'),s.copy?Q:null,english);xx+=48;
-  button(xx,282,44,28,'paste',tr('粘贴','PASTE'),()=>paste(s),s.copy?M:null,english);xx+=51;
- }
- if(has(s,'lift')){
-  let barW=s.i===8?66:123;
-  const x=xx+20;soundIcon(xx,297);pix(x,295,barW,4,D);pix(x,295,round(barW*s.lift),4,Q);edge(x+round(barW*s.lift)-4,288,9,18,W,A);hit(x-7,279,barW+14,36,'lift',p=>{drag={id:'lift',who:p.id,start:x,w:barW};moveItem(s,'lift',(p.x-x)/barW)},true);
-  xx=x+barW+10
- }
- if(has(s,'night')){button(xx,281,95,30,'night',s.night?tr('切换到白天','DAY MODE'):tr('切换到夜晚','DARK MODE'),()=>special(s,'night'),s.night?G:L,english);xx+=102}
- if(has(s,'pause')){button(xx,281,95,30,'pause',s.paused?tr('▶  继续','PLAY'):tr('Ⅱ  暂停','PAUSE'),()=>special(s,'pause'),s.paused?M:null,english);xx+=101}
- if(xx===178)micro(s.i===0?'[A/D]  +  DRAG':s.i===7?'DRAG + DROP':'[A/D]  [SPACE]',180,293,M);
- if(!has(s,'time')&&xx<327){let q=354;chip(q,296);micro(s.star?'1/1':'0/1',q+11,293,s.star?G:F)}
- if(has(s,'time'))button(309,282,78,28,'time',s.rewound?'23:59':'00:00',()=>special(s,'time'),s.rewound?M:P,true);
- button(399,282,46,28,'retry',tr('重开','RESET'),()=>begin(s.i),null,english);
- button(449,282,54,28,'rooms',tr('选关','ROOMS'),()=>{screenReturn='play';scene='rooms';halt()},null,english)
-}
-function mission(){
- let first=s.m.mission,second=s.m.eng;
- if(hintTime>0){first=s.m.hint;second=s.m.hintEn}
- if(noticeTime>0){first=second=notice}
- const str=tr(first,second),w=min(480,max(146,round(Array.from(str).reduce((a,x)=>a+(x.charCodeAt(0)>255?12:6.45),0))+30));
- pix(12,36,w,22,'#090c24eb');pix(12,36,3,22,noticeTime>0?G:M);
- micro('>',20,44,noticeTime>0?G:M);label(str,32,47,noticeTime>0?G:W,12,'left',w-25,600);
- if(!s.i&&!s.bar&&!s.falls&&!armed){
-  const k=round(3*sin(t*4));pix(429,34+k,3,10,Y);for(let x=0;x<5;x++)pix(430-x,31+x+k,x*2+1,1,Y);
-  if(s.age>4) {edge(376,52,109,18,A,G);label(tr('试着拽下横杠','DRAG THE MINUS'),430,61,G,11,'center',102)}
- }
- if(s.paused){micro('II',489,38,G,1,.5)}
- if(s.i===0&&s.bar&&abs(s.bar[0]-256)<18&&abs(s.bar[1]-212)<3&&s.x<109){
-  const q=80+round(sin(t*5)*3);pix(q,191,53,15,A);micro('D   >>>',q+6,195,M)
- }
- if(s.i===4&&s.falls===0&&s.age<4&&s.win&&s.win[1]===91){micro('DRAG ME',s.win[0]+s.win[2]*.5,s.win[1]-12,G,1,.5)}
- if(drag?.id==='bar'&&drag.tap)star(430,46,G)
-}
-function modal(winW,winH,titleText,sub){
- hot=[];pix(0,0,width,height,'#06071d98');const x=(512-winW)/2,y=(320-winH)/2;
- pix(x+5,y+5,winW,winH,A);edge(x,y,winW,winH,A,M);
- pix(x+3,y+3,winW-6,20,'#353181');micro(sub,x+12,y+10,W);
- label(titleText,256,y+48,W,18,'center',winW-25,900);return [x,y]
-}
-function overlay(){
- if(scene==='help'){
-  let [x,y]=modal(414,212,tr('桌面生存指南','Desktop field guide'),'README.TXT');
-  const l=english?['Move with A/D or arrows. Space jumps from room 02.','Or tap a destination and use the on-screen controls.','Gold chips are optional. A fall resets only the file.','TIP  '+s.m.hintEn]:['用 A、D 或左右键走，第二关起可以用空格跳跃。','也可以按住下方方向键，或点击地面，让纸片自己走。','金色芯片是额外挑战。掉下去会回到起点，机关保留。','本关提示  '+s.m.hint];
-  l.forEach((a,i)=>label(a,x+16,y+78+i*22,i===3?G:W,12,'left',382,500));
-  button(163,y+170,186,29,'back',tr('返回桌面','RESUME'),()=>{scene='play';hintTime=6},M)
- }
- if(scene==='rooms'){
-  let [x,y]=modal(452,239,tr('关卡目录','Room directory'),'C:/CAMPUS/PUZZLES');
-  for(let i=0;i<10;i++){
-   const xx=x+15+i%5*85,yy=y+72+floor(i/5)*54;
-   const picked=!!store.done?.[i],collected=!!store.chips?.[i];
-   button(xx,yy,80,48,'room'+i,'',()=>begin(i),picked?M:null);
-   micro(num(i+1),xx+9,yy+8,picked?A:L);
-   if(collected)chip(xx+65,yy+11);else if(picked)micro('OK',xx+56,yy+8,A);
-   label(tr(maps[i].title,maps[i].en),xx+40,yy+31,picked?A:W,11,'center',71)
+  pix(0,273,512,47,A);pix(0,273,512,1,'#7366ae');pix(0,275,512,1,'#202042');
+  for(let i=0;i<4;i++){
+    const d=[3,0,2,1][i],x=7+i*38;
+    const lit=s.lastTool===d&&s.flash>0;
+    button(x,281,34,30,'move'+d,'',()=>act(d),lit?M:null);
+    const col=lit?A:W;caret(x+16+dx[d]*3,295+dy[d]*3,d,col,6,3);
+    pix(x+17-(dx[d]?7:1),296-(dy[d]?7:1),dx[d]?14:3,dy[d]?14:3,col)
   }
-  button(149,y+190,214,29,'back',tr('返回','BACK'),()=>scene=screenReturn)
- }
- if(scene==='clear'){
-  const last=s.i===maps.length-1;
-  let [x,y]=modal(373,212,last?tr('提交成功！','Upload complete!'):tr('传送成功','Packet delivered'),'UPLOAD.LOG    /   '+num(s.i+1)+' OF 10');
-  chip(167,y+80);micro(s.star?'1/1':'0/1',183,y+77,s.star?G:F);micro('FALLS '+num(s.falls),231,y+77,L);micro(s.age.toFixed(1)+' S',304,y+77,M);
-  label(tr(s.m.lesson,s.m.lessonEn),256,y+119,'#cccfee',12,'center',338,500);
-  if(last)label(tr('十关旅程结束。再来收齐所有芯片吧。','End of the desktop. Can you get all ten chips?'),256,y+141,G,11,'center');
-  button(x+18,y+164,119,32,'replay',tr('再来一次','RETRY'),()=>begin(s.i));
-  button(x+148,y+164,207,32,'next',last?tr('查看关卡','ALL ROOMS'):tr('下一关   →','NEXT   >'),next,M)
- }
+  pix(160,281,1,31,D);
+  function shortcut(x,w,key,text,code,fn,accent=null){
+    const cw=code.length>1?23:13;
+    button(x,281,w,30,key,'',fn,accent);
+    label(text,x+(w-cw)/2-1,296,accent?A:W,11,'center',w-cw-9,700);
+    edge(x+w-cw-5,289,cw,14,A,accent?A:'#676398',2);
+    micro(code,x+w-5-cw/2,293,accent?M:'#d6d8ff',1,.5);
+  }
+  shortcut(167,75,'tab','Swap','TAB',()=>act(4),s.lastTool===4&&s.flash>0?Q:null);
+  shortcut(249,59,'undo','Undo','Z',undo);
+  shortcut(315,58,'reset','Reset','R',()=>jumpTo(s.i));
+  button(380,281,58,30,'rooms','Rooms',()=>viewScene('rooms'));
+  shortcut(445,59,'hint','Hint','H',()=>helpStep());
+}
+
+function overlay(){
+  if(scene==='rooms'){
+    let [x,y]=modal(476,254,'Choose a Room','ROOT / MEMORY    '+num(cleared())+' OF 10');
+    for(let i=0;i<10;i++){
+      const xx=x+13+i%5*91,yy=y+68+floor(i/5)*60;
+      const r=rooms[i],rec=record(i),done=!!rec.moves,fg=done?A:W;
+      button(xx,yy,83,53,'room'+i,'',()=>roomSelect(i),done?M:null);
+      micro(num(i+1),xx+8,yy+6,done?A:M);
+      if(rec.gold)chip(xx+68,yy+10);
+      else if(done)micro('OK',xx+56,yy+6,A);
+      label(r.name,xx+41,yy+25,fg,11,'center',75);
+      micro('PAR '+num(r.par),xx+42,yy+37,done?B:L,1,.5);
+    }
+    label('All rooms are unlocked. Par is the fewest moves needed to finish.',256,y+195,W,11,'center',432);
+    button(150,y+211,212,30,'back','BACK',()=>scene=screenReturn);
+  }
+  if(scene==='help'){
+    const [x,y]=modal(466,274,helpPage?'Board Mechanics':'How to Play','README.TXT    /    0'+(helpPage+1)+' OF 02');
+    const rows=helpPage?[
+      ['A / B','Cross a round switch to flip all gates with that letter.'],
+      ['P','Leave one file on the pressure pad to keep gate P open.'],
+      ['O','Purple portals send you out in the same direction.'],
+      ['> <','Cyan arrows change your direction mid-slide.'],
+      ['Q','Press Q or click the square to preview where you will stop.'],
+      ['H','H suggests one move. Shift + H also targets the gold chip.']
+    ]:[
+      ['GOAL','Collect every green diamond, then upload the white file.'],
+      ['WASD','Use WASD, arrow keys or swipes. Files slide until blocked.'],
+      ['TAB','Switch files. Both can collect diamonds and stop each other.'],
+      ['-','Drag the minus sign into a yellow slot to make a brake.'],
+      ['1 2 3','Tap a slot or press its number. Repeat to remove the brake.'],
+      ['Z / Y','Undo or redo any move. Gold chips are optional.']
+    ];
+    rows.forEach(([key,text],i)=>{
+      const yy=y+67+i*25;
+      edge(x+17,yy,61,20,'#2b2855','#534c8c',2);
+      micro(key,x+48,yy+7,i%2?Q:G,1,.5);
+      label(text,x+88,yy+10,W,12,'left',357,550);
+    });
+    button(x+16,y+226,148,32,'page',helpPage?'< Controls':'Mechanics >',()=>{helpPage=1-helpPage});
+    button(x+173,y+226,105,32,'chipHint',screenReturn==='play'?'Chip Hint':'Rooms',()=>{
+      scene=screenReturn;if(scene==='play')helpStep(true);else viewScene('rooms')
+    });
+    button(x+287,y+226,162,32,'back',screenReturn==='play'?'Resume':'Back',()=>scene=screenReturn,M)
+  }
+  if(scene==='clear'){
+    const last=s.i===rooms.length-1,all=cleared()===rooms.length;
+    const steps=s.undo.length,perfect=steps===(shining(s.n)?s.m.gold:s.m.par);
+    let [x,y]=modal(390,234,perfect?'Perfect Route!':all?'All Rooms Clear!':'Upload Complete!','UPLOAD.LOG   /   '+num(s.i+1)+' OF 10');
+    for(let j of [-1,1])star(256+103*j,y+47,perfect?G:M,4);
+    const details=[['Your Moves',steps,M],['Par',s.m.par,W],['Chip Par',s.m.gold,G]];
+    details.forEach(([q,v,col],i)=>{
+      let left=x+16+i*121;edge(left,y+72,113,52,B,D);label(q,left+56,y+85,col,11,'center');micro(String(v),left+56,y+98,col,2,.5)
+    });
+    if(shining(s.n))chip(x+281,y+105);
+    const news=shining(s.n)?'Chip secured':'Chip left behind';
+    label(news+'    /    '+gilded()+' of 10 collected',256,y+145,G,12,'center',353);
+    label(s.aided?'Hint used this run.':'Solved without hints.',256,y+163,'#acaad3',11,'center');
+    button(x+15,y+184,123,32,'again','Retry',()=>jumpTo(s.i));
+    button(x+146,y+184,228,32,'next',last?'Rooms':'Next Room  >',next,M)
+  }
+}
+function draw(){
+  hot=[];c.imageSmoothingEnabled=false;pix(0,0,width,height,A);
+  let menu=scene==='start'||((scene==='help'||scene==='rooms')&&screenReturn==='start');
+  let i=menu?0:s.i;
+  skyline(!menu&&[2,3,5,6,8,9].includes(i),[0,1,0,1,2,3,2,1,2,0][i]);
+  if(menu)title();
+  else{drawBoard();status();dock();frame()}
+  if(scene!=='start'&&scene!=='play')overlay();
+  if(io.lines){c.globalAlpha=.045;for(let y=0;y<320;y+=2)pix(0,y,512,1,'#080934');c.globalAlpha=1}
 }

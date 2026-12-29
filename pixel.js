@@ -1,8 +1,16 @@
+const {sin,cos,abs,PI,floor,ceil,min,max,round,hypot}=Math;
+const limit=(v,a,b)=>max(a,min(b,v));
+const width=512,height=320,top=26,bottom=273;
 function LastByte(io){
-let c=io.canvas.getContext('2d'),t=0,store=io.read()||{},english=store.en||false,muted=store.muted??false;
-let s=startLevel(0),scene='start',screenReturn='start',fx=[],acc=0,shake=0,burstT=0,notice='',noticeTime=0,hintTime=0,finishTime=0,drag=null,hover=null,armed=false,starsBG=[],cache=[],hot=[],holds={},pressed={},stepN=0;
+const K=Desk, COL=K.COLS, CELL=40, X0=11, Y0=62;
+let c=io.canvas.getContext('2d'), t=0, store=io.read()||{}, muted=!!store.muted;
+let s,scene='start',screenReturn='start',fx=[],cache=[],hot=[],hover,drag,holds={},held={},keys={};
+let flight=null,pending=[],notice='',noticeTime=0,shake=0,finishTime=0;
+let inspect=-1,focusTime=0,scan=!!store.scan,armed=false,helpPage=0;
+const cx=i=>X0+CELL*(i%COL)+20, cy=i=>Y0+CELL*floor(i/COL)+20;
+const atCell=(x,y)=>x<X0||y<Y0||x>=X0+9*CELL||y>=Y0+5*CELL?-1:floor((y-Y0)/CELL)*COL+floor((x-X0)/CELL);
 const A='#0a0b20',B='#141534',C='#27234c',D='#443577',M='#58ffd0',W='#fff5d9',G='#fff5a2',P='#fe598b',Y='#ffbd51',L='#ac9bff',Q='#58dffd',F='#8892be';
-const tr=(a,b)=>english?b:a;
+
 const num=n=>String(n).padStart(2,'0');
 const glyphs={
 A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101711110f',H:'1111111f111111',I:'0e04040404040e',J:'0702020212120c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191513111111',O:'0e11111111110e',P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'11111111110a04',W:'1111111515150a',X:'11110a040a1111',Y:'11110a04040404',Z:'1f01020408101f',
@@ -26,7 +34,7 @@ function micro(v,x,y,col=W,k=1,align=0,bold=0){
  x+=k*6}
 }
 function label(str,x,y,col=W,size=12,al='left',limitW=470,bold=700){
- c.font=bold+' '+size+'px "Microsoft YaHei","PingFang SC",Arial,sans-serif';c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(str,round(x),round(y)+.5,limitW)
+ c.font=bold+' '+size+'px Arial,Helvetica,sans-serif';c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(str,round(x),round(y)+.5,limitW)
 }
 function art(x,y,rows,palette,unit=1,flip=false){
  const l=rows[0].length;rows.forEach((row,i)=>{for(let j=0;j<row.length;j++){const cc=palette[row[j]];if(cc)pix(x+(flip?l-1-j:j)*unit,y+i*unit,unit,unit,cc)}})
