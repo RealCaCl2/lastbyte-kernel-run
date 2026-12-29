@@ -1,0 +1,13 @@
+{
+  "name": "lastbyte-kernel-run-en",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "build": "node make.cjs",
+    "test": "node test.cjs",
+    "preview": "node preview.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}
